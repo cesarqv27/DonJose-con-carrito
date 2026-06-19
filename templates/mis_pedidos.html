@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Mis pedidos — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>🧾 Mis pedidos</h1>
+  <a href="{{ url_for('tienda') }}" class="btn btn-secondary">← Comprar más</a>
+</div>
+
+{% if pedidos %}
+<div class="orders-list">
+  {% for p in pedidos %}
+  <a class="order-card" href="{{ url_for('pedido_confirmado', id=p.id) }}">
+    <div>
+      <strong>Pedido #{{ p.id }}</strong>
+      <small>{{ p.fecha }}</small>
+    </div>
+    <span class="status-pill status-{{ p.estado }}">{{ p.estado }}</span>
+    <strong>S/ {{ '%.2f'|format(p.total) }}</strong>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-shop">
+  <span>🧾</span>
+  <h2>Aún no tienes pedidos</h2>
+  <p>Cuando confirmes una compra, aparecerá aquí.</p>
+  <a href="{{ url_for('tienda') }}" class="btn btn-amber">Ver catálogo</a>
+</div>
+{% endif %}
+{% endblock %}

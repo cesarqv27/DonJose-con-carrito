@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Carrito — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>🛒 Tu carrito</h1>
+  <a href="{{ url_for('tienda') }}" class="btn btn-secondary">← Seguir comprando</a>
+</div>
+
+{% if items %}
+<section class="cart-layout">
+  <div class="cart-list">
+    {% for item in items %}
+    <article class="cart-item">
+      <div class="cart-thumb">
+        {% if item.imagen %}
+          <img src="{{ url_for('static', filename='uploads/' ~ item.imagen) }}" alt="{{ item.nombre }}">
+        {% else %}
+          📦
+        {% endif %}
+      </div>
+      <div class="cart-info">
+        <h3>{{ item.nombre }}</h3>
+        <p>{{ item.descripcion or 'Producto seleccionado.' }}</p>
+        <small>Precio unitario: S/ {{ '%.2f'|format(item.precio) }} · Stock disponible: {{ item.stock }}</small>
+      </div>
+      <div class="cart-actions">
+        <form action="{{ url_for('carrito_actualizar', producto_id=item.id) }}" method="POST" class="qty-form">
+          <input type="number" name="cantidad" min="1" max="{{ item.stock }}" value="{{ item.cantidad }}">
+          <button class="btn btn-secondary btn-sm" type="submit">Actualizar</button>
+        </form>
+        <strong>S/ {{ '%.2f'|format(item.subtotal) }}</strong>
+        <form action="{{ url_for('carrito_eliminar', producto_id=item.id) }}" method="POST">
+          <button class="btn btn-delete btn-sm" type="submit">Eliminar</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <aside class="cart-summary">
+    <h2>Resumen</h2>
+    <div class="summary-line">
+      <span>Productos</span>
+      <strong>{{ carrito_cantidad }}</strong>
+    </div>
+    <div class="summary-line total-line">
+      <span>Total</span>
+      <strong>S/ {{ '%.2f'|format(total) }}</strong>
+    </div>
+    {% if session.user_id %}
+      {% if session.get('user_rol') == 'admin' %}
+        <div class="checkout-warning">Estás con una cuenta admin. Usa una cuenta de cliente para comprar.</div>
+        <a class="btn btn-secondary btn-full" href="{{ url_for('logout') }}">Salir e iniciar como cliente</a>
+      {% else %}
+        <a href="{{ url_for('checkout') }}" class="btn btn-amber btn-full">Confirmar compra</a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('login', next=url_for('checkout')) }}" class="btn btn-amber btn-full">Iniciar sesión para comprar</a>
+      <a href="{{ url_for('registro') }}" class="btn btn-secondary btn-full">Crear cuenta</a>
+    {% endif %}
+    <form action="{{ url_for('carrito_vaciar') }}" method="POST" onsubmit="return confirmarEliminar()">
+      <button class="btn btn-delete btn-full" type="submit">Vaciar carrito</button>
+    </form>
+  </aside>
+</section>
+{% else %}
+<div class="empty-shop">
+  <span>🛒</span>
+  <h2>Tu carrito está vacío</h2>
+  <p>Agrega productos del catálogo para preparar tu pedido.</p>
+  <a href="{{ url_for('tienda') }}" class="btn btn-amber">Ver productos</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Pedidos — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>🧾 Pedidos recibidos</h1>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+<form class="filter-row" method="GET" action="{{ url_for('pedidos') }}">
+  <label>Filtrar por estado</label>
+  <select name="estado">
+    <option value="">Todos</option>
+    {% for e in estados %}
+      <option value="{{ e }}" {% if estado == e %}selected{% endif %}>{{ e }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-amber" type="submit">Filtrar</button>
+  {% if estado %}<a href="{{ url_for('pedidos') }}" class="btn btn-secondary">Limpiar</a>{% endif %}
+</form>
+
+{% if pedidos %}
+<div class="table-wrapper">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Cliente</th>
+        <th>Contacto</th>
+        <th>Total</th>
+        <th>Estado</th>
+        <th>Fecha</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pedidos %}
+      <tr>
+        <td>#{{ p.id }}</td>
+        <td>{{ p.cliente_nombre }}</td>
+        <td>{{ p.cliente_telefono }}<br><small>{{ p.cliente_email or p.usuario_email }}</small></td>
+        <td>S/ {{ '%.2f'|format(p.total) }}</td>
+        <td><span class="status-pill status-{{ p.estado }}">{{ p.estado }}</span></td>
+        <td>{{ p.fecha }}</td>
+        <td><a href="{{ url_for('pedido_admin_detalle', id=p.id) }}" class="btn btn-sm btn-edit">Ver detalle</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-shop">
+  <span>🧾</span>
+  <h2>No hay pedidos</h2>
+  <p>Aún no se han registrado compras.</p>
+</div>
+{% endif %}
+{% endblock %}

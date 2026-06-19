@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} — Tienda Don José{% endblock %}
+{% block content %}
+{% set es_admin = session.get('user_rol') == 'admin' %}
+<div class="page-header">
+  <h1>{{ titulo }}</h1>
+  {% if es_admin %}
+  <a href="{{ crear_url }}" class="btn btn-amber">+ Nuevo registro</a>
+  {% endif %}
+</div>
+<div class="table-wrapper">
+  <table class="tabla">
+    <thead>
+      <tr>
+        {% for col in columnas %}<th>{{ col }}</th>{% endfor %}
+        {% if es_admin %}<th>Acciones</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        {% for key in campos_key %}
+          {% if con_imagen and key == img_col %}
+            <td>
+              {% if item[key] %}
+                <img src="{{ url_for('static', filename='uploads/' ~ item[key]) }}"
+                     class="tabla-img" alt="imagen">
+              {% else %}
+                <div class="tabla-img-placeholder">📷</div>
+              {% endif %}
+            </td>
+          {% else %}
+            <td>{{ item[key] }}</td>
+          {% endif %}
+        {% endfor %}
+        {% if es_admin %}
+        <td class="actions-cell">
+          <a href="/{{ entidad }}s/editar/{{ item['id'] }}" class="btn btn-sm btn-edit">✏️ Editar</a>
+          <form action="/{{ entidad }}s/eliminar/{{ item['id'] }}" method="POST" style="display:inline;" onsubmit="return confirmarEliminar()">
+            <button type="submit" class="btn btn-sm btn-delete">🗑️ Eliminar</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr><td colspan="{{ columnas|length + (1 if es_admin else 0) }}" class="empty-row">🥫 No hay registros todavía.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

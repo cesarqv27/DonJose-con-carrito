@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Tienda Don José{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+  <div>
+    <span class="dashboard-badge">Dashboard administrativo</span>
+    <h1>🏪 Panel principal — Tienda Don José</h1>
+    <p>
+      Bienvenido, <strong>{{ session.user_nombre }}</strong>. Desde aquí gestionas el catálogo,
+      el stock, los clientes, los usuarios internos y los pedidos que llegan desde la tienda.
+    </p>
+  </div>
+  <div class="dashboard-date">
+    <span>📅</span>
+    <strong>{{ fecha_actual }}</strong>
+    <small>Vista general del negocio</small>
+  </div>
+</section>
+
+<div class="stats-grid dashboard-stats">
+  <a href="{{ url_for('productos') }}" class="stat-card stat-amber">
+    <div class="stat-icon">📦</div>
+    <div class="stat-num">{{ stats.productos }}</div>
+    <div class="stat-label">Productos registrados</div>
+  </a>
+  <a href="{{ url_for('pedidos') }}" class="stat-card stat-blue">
+    <div class="stat-icon">🧾</div>
+    <div class="stat-num">{{ stats.pedidos }}</div>
+    <div class="stat-label">Pedidos recibidos</div>
+  </a>
+  <a href="{{ url_for('pedidos', estado='pendiente') }}" class="stat-card stat-red">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-num">{{ stats.pedidos_pendientes }}</div>
+    <div class="stat-label">Pedidos pendientes</div>
+  </a>
+  <a href="{{ url_for('clientes') }}" class="stat-card stat-green">
+    <div class="stat-icon">🤝</div>
+    <div class="stat-num">{{ stats.clientes }}</div>
+    <div class="stat-label">Clientes registrados</div>
+  </a>
+</div>
+
+<section class="dashboard-kpis">
+  <div class="kpi-card">
+    <span class="kpi-icon">💰</span>
+    <div>
+      <small>Ventas registradas</small>
+      <strong>S/ {{ '%.2f'|format(stats.ventas_total) }}</strong>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-icon">📦</span>
+    <div>
+      <small>Valor estimado del inventario</small>
+      <strong>S/ {{ '%.2f'|format(stats.valor_inventario) }}</strong>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-icon">⚠️</span>
+    <div>
+      <small>Productos con stock bajo</small>
+      <strong>{{ stats.stock_bajo }}</strong>
+    </div>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-icon">🔐</span>
+    <div>
+      <small>Usuarios del sistema</small>
+      <strong>{{ stats.usuarios }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-layout">
+  <div class="dashboard-panel">
+    <div class="panel-header">
+      <h2>⚡ Accesos rápidos</h2>
+      <span>Operaciones frecuentes</span>
+    </div>
+    <div class="dashboard-actions-grid">
+      <a href="{{ url_for('producto_crear') }}" class="action-card">
+        <span>➕</span>
+        <strong>Agregar producto</strong>
+        <small>Registra precio, stock e imagen para la tienda.</small>
+      </a>
+      <a href="{{ url_for('pedidos') }}" class="action-card">
+        <span>🧾</span>
+        <strong>Ver pedidos</strong>
+        <small>Atiende compras pendientes y cambia estados.</small>
+      </a>
+      <a href="{{ url_for('cliente_crear') }}" class="action-card">
+        <span>👤</span>
+        <strong>Registrar cliente</strong>
+        <small>Guarda datos de contacto internos.</small>
+      </a>
+      <a href="{{ url_for('usuarios') }}" class="action-card">
+        <span>🔒</span>
+        <strong>Gestionar usuarios</strong>
+        <small>Controla cuentas admin y cliente.</small>
+      </a>
+    </div>
+  </div>
+
+  <div class="dashboard-panel alert-panel">
+    <div class="panel-header">
+      <h2>⚠️ Control de stock bajo</h2>
+      <span>Stock menor o igual a 5</span>
+    </div>
+    {% if productos_stock_bajo %}
+      <div class="mini-list">
+        {% for p in productos_stock_bajo %}
+        <a class="mini-item" href="{{ url_for('producto_editar', id=p.id) }}">
+          <div class="mini-thumb">
+            {% if p.imagen %}
+              <img src="{{ url_for('static', filename='uploads/' + p.imagen) }}" alt="{{ p.nombre }}">
+            {% else %}
+              📦
+            {% endif %}
+          </div>
+          <div>
+            <strong>{{ p.nombre }}</strong>
+            <small>S/ {{ '%.2f'|format(p.precio) }} · Stock: {{ p.stock }}</small>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">✅ No hay productos con stock bajo.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="dashboard-layout two-columns">
+  <div class="dashboard-panel">
+    <div class="panel-header">
+      <h2>🆕 Últimos productos</h2>
+      <a href="{{ url_for('productos') }}">Ver todos</a>
+    </div>
+    {% if ultimos_productos %}
+      <div class="mini-list">
+        {% for p in ultimos_productos %}
+        <a class="mini-item" href="{{ url_for('producto_editar', id=p.id) }}">
+          <div class="mini-thumb">
+            {% if p.imagen %}
+              <img src="{{ url_for('static', filename='uploads/' + p.imagen) }}" alt="{{ p.nombre }}">
+            {% else %}
+              📦
+            {% endif %}
+          </div>
+          <div>
+            <strong>{{ p.nombre }}</strong>
+            <small>S/ {{ '%.2f'|format(p.precio) }} · Stock: {{ p.stock }}</small>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">Aún no hay productos registrados.</div>
+    {% endif %}
+  </div>
+
+  <div class="dashboard-panel">
+    <div class="panel-header">
+      <h2>🧾 Últimos pedidos</h2>
+      <a href="{{ url_for('pedidos') }}">Ver todos</a>
+    </div>
+    {% if ultimos_pedidos %}
+      <div class="mini-list">
+        {% for p in ultimos_pedidos %}
+        <a class="mini-item" href="{{ url_for('pedido_admin_detalle', id=p.id) }}">
+          <div class="mini-thumb">🧾</div>
+          <div>
+            <strong>#{{ p.id }} — {{ p.cliente_nombre }}</strong>
+            <small>S/ {{ '%.2f'|format(p.total) }} · {{ p.estado }} · {{ p.fecha }}</small>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">Aún no hay pedidos recibidos.</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="info-banner dashboard-flow">
+  <span>🧭</span>
+  <div>
+    <strong>Flujo del sistema:</strong>
+    cliente ve catálogo → agrega al carrito → inicia sesión → confirma pedido → admin atiende pedido desde el dashboard.
+  </div>
+</div>
+{% endblock %}

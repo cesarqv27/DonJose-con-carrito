@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Pedido #{{ pedido.id }} — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>🧾 Pedido #{{ pedido.id }}</h1>
+  {% if session.get('user_rol') == 'admin' %}
+    <a href="{{ url_for('pedidos') }}" class="btn btn-secondary">← Volver a pedidos</a>
+  {% else %}
+    <a href="{{ url_for('mis_pedidos') }}" class="btn btn-secondary">← Mis pedidos</a>
+  {% endif %}
+</div>
+
+<section class="order-detail-layout">
+  <div class="dashboard-panel">
+    <div class="panel-header">
+      <h2>Productos comprados</h2>
+      <span class="status-pill status-{{ pedido.estado }}">{{ pedido.estado }}</span>
+    </div>
+    <div class="table-wrapper simple-table-wrapper">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in detalles %}
+          <tr>
+            <td>{{ d.producto_nombre }}</td>
+            <td>{{ d.cantidad }}</td>
+            <td>S/ {{ '%.2f'|format(d.precio_unitario) }}</td>
+            <td>S/ {{ '%.2f'|format(d.subtotal) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="cart-summary order-info">
+    <h2>Datos del pedido</h2>
+    <div class="summary-line"><span>Cliente</span><strong>{{ pedido.cliente_nombre }}</strong></div>
+    <div class="summary-line"><span>Correo</span><strong>{{ pedido.cliente_email or pedido.usuario_email }}</strong></div>
+    <div class="summary-line"><span>Teléfono</span><strong>{{ pedido.cliente_telefono }}</strong></div>
+    <div class="summary-line"><span>Dirección</span><strong>{{ pedido.cliente_direccion }}</strong></div>
+    <div class="summary-line"><span>Fecha</span><strong>{{ pedido.fecha }}</strong></div>
+    <div class="summary-line total-line"><span>Total</span><strong>S/ {{ '%.2f'|format(pedido.total) }}</strong></div>
+
+    {% if session.get('user_rol') == 'admin' %}
+    <form method="POST" action="{{ url_for('pedido_estado', id=pedido.id) }}" class="status-form">
+      <div class="field">
+        <label>Cambiar estado</label>
+        <select name="estado">
+          {% for e in estados %}
+            <option value="{{ e }}" {% if pedido.estado == e %}selected{% endif %}>{{ e }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-amber btn-full" type="submit">Actualizar estado</button>
+    </form>
+    {% else %}
+    <div class="checkout-warning">Tu pedido fue enviado a la tienda. El administrador actualizará el estado.</div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

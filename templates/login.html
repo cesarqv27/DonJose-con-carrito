@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Ingresar — Tienda Don José{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="login-card">
+    <div class="login-header">
+      <span class="login-icon">🏪</span>
+      <h1>Tienda Don José</h1>
+      <p class="login-sub">Inicia sesión para comprar o administrar</p>
+      <p class="login-desc">Clientes compran desde la tienda. Admins entran al dashboard.</p>
+    </div>
+    <form method="POST">
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" name="email" placeholder="correo@ejemplo.com" required autofocus>
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-amber btn-full">Ingresar</button>
+    </form>
+    <p class="login-hint">¿No tienes cuenta? <a href="{{ url_for('registro') }}">Crear cuenta de cliente</a></p>
+    <p class="login-hint">Demo admin: admin@demo.com / admin123<br>Demo cliente: cliente@demo.com / cliente123</p>
+  </div>
+</div>
+{% endblock %}

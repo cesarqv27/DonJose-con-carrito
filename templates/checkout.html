@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar compra — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>✅ Confirmar compra</h1>
+  <a href="{{ url_for('carrito') }}" class="btn btn-secondary">← Volver al carrito</a>
+</div>
+
+<section class="checkout-layout">
+  <div class="form-card checkout-form-card">
+    <h2>Datos de entrega</h2>
+    <p class="muted-text">Compra como <strong>{{ user.nombre }}</strong> — {{ user.email }}</p>
+    <form method="POST">
+      <div class="field">
+        <label>Teléfono <span class="req">*</span></label>
+        <input type="text" name="telefono" placeholder="Ej. 987654321" required>
+      </div>
+      <div class="field">
+        <label>Dirección <span class="req">*</span></label>
+        <input type="text" name="direccion" placeholder="Ej. Av. Principal 123" required>
+      </div>
+      <button type="submit" class="btn btn-amber btn-full">Confirmar pedido</button>
+    </form>
+  </div>
+
+  <aside class="cart-summary checkout-summary">
+    <h2>Resumen del pedido</h2>
+    {% for item in items %}
+    <div class="checkout-item">
+      <span>{{ item.cantidad }} × {{ item.nombre }}</span>
+      <strong>S/ {{ '%.2f'|format(item.subtotal) }}</strong>
+    </div>
+    {% endfor %}
+    <div class="summary-line total-line">
+      <span>Total</span>
+      <strong>S/ {{ '%.2f'|format(total) }}</strong>
+    </div>
+  </aside>
+</section>
+{% endblock %}

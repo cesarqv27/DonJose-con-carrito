@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Inicio — Tienda Don José{% endblock %}
+{% block content %}
+<section class="index-hero shop-landing">
+  <div class="index-hero-content">
+    <span class="index-badge">Tienda online de abarrotes</span>
+    <h1>🏪 Tienda Don José</h1>
+    <p>
+      Explora nuestros productos, agrega lo que necesitas al carrito y confirma tu pedido iniciando sesión.
+      El administrador gestiona productos, stock y pedidos desde un panel separado.
+    </p>
+    <div class="index-actions store-actions">
+      <a href="{{ url_for('tienda') }}" class="btn btn-amber">🛒 Ver productos</a>
+      {% if session.user_id %}
+        {% if session.get('user_rol') == 'admin' %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">📊 Panel admin</a>
+        {% else %}
+          <a href="{{ url_for('mis_pedidos') }}" class="btn btn-secondary">🧾 Mis pedidos</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">🔐 Iniciar sesión</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="index-card cart-summary-card">
+    <div class="index-card-icon">🛒</div>
+    <h2>Compra fácil</h2>
+    <p>Elige productos, revisa tu carrito y confirma tu pedido con una cuenta de cliente.</p>
+    <strong>{{ total_productos }} productos disponibles</strong>
+  </div>
+</section>
+
+<section class="index-section">
+  <h2>¿Cómo comprar?</h2>
+  <div class="index-grid">
+    <article class="index-feature">
+      <span>📦</span>
+      <h3>1. Mira el catálogo</h3>
+      <p>Consulta productos disponibles con precio, stock e imagen.</p>
+    </article>
+    <article class="index-feature">
+      <span>🛒</span>
+      <h3>2. Agrega al carrito</h3>
+      <p>Selecciona cantidades y revisa el total antes de confirmar.</p>
+    </article>
+    <article class="index-feature">
+      <span>🔐</span>
+      <h3>3. Inicia sesión</h3>
+      <p>Para comprar necesitas una cuenta de cliente.</p>
+    </article>
+    <article class="index-feature">
+      <span>✅</span>
+      <h3>4. Confirma el pedido</h3>
+      <p>Registra teléfono y dirección para que la tienda atienda tu compra.</p>
+    </article>
+  </div>
+</section>
+
+{% if destacados %}
+<section class="index-section">
+  <div class="section-title-row">
+    <h2>Productos recientes</h2>
+    <a href="{{ url_for('tienda') }}">Ver catálogo completo</a>
+  </div>
+  <div class="product-grid compact-products">
+    {% for p in destacados %}
+      <article class="product-card">
+        <div class="product-image">
+          {% if p.imagen %}
+            <img src="{{ url_for('static', filename='uploads/' ~ p.imagen) }}" alt="{{ p.nombre }}">
+          {% else %}
+            <span>📦</span>
+          {% endif %}
+        </div>
+        <div class="product-body">
+          <h3>{{ p.nombre }}</h3>
+          <p>{{ p.descripcion or 'Producto disponible en tienda.' }}</p>
+          <div class="product-meta">
+            <strong>S/ {{ '%.2f'|format(p.precio) }}</strong>
+            <small>Stock: {{ p.stock }}</small>
+          </div>
+          <form action="{{ url_for('carrito_agregar', producto_id=p.id) }}" method="POST" class="add-cart-form">
+            <input type="number" name="cantidad" value="1" min="1" max="{{ p.stock }}" aria-label="Cantidad">
+            <button type="submit" class="btn btn-amber btn-full">Agregar</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="index-note">
+  <strong>Roles del sistema:</strong>
+  los clientes compran desde la tienda y los administradores gestionan productos, servicios, clientes, usuarios y pedidos desde el dashboard.
+</section>
+{% endblock %}

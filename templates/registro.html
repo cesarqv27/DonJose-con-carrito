@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Crear cuenta — Tienda Don José{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="login-card">
+    <div class="login-header">
+      <span class="login-icon">🧑‍💼</span>
+      <h1>Crear cuenta</h1>
+      <p class="login-sub">Regístrate como cliente</p>
+      <p class="login-desc">Necesitas una cuenta para confirmar compras.</p>
+    </div>
+    <form method="POST">
+      <div class="field">
+        <label>Nombre completo <span class="req">*</span></label>
+        <input type="text" name="nombre" value="{{ item.nombre if item else '' }}" required autofocus>
+      </div>
+      <div class="field">
+        <label>Correo electrónico <span class="req">*</span></label>
+        <input type="email" name="email" value="{{ item.email if item else '' }}" required>
+      </div>
+      <div class="field">
+        <label>Contraseña <span class="req">*</span></label>
+        <input type="password" name="password" required>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña <span class="req">*</span></label>
+        <input type="password" name="password2" required>
+      </div>
+      <button type="submit" class="btn btn-amber btn-full">Crear cuenta</button>
+    </form>
+    <p class="login-hint">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} — Tienda Don José{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ titulo }}</h1>
+  <a href="/{{ entidad }}s" class="btn btn-secondary">← Volver</a>
+</div>
+<div class="form-card">
+  <form method="POST" enctype="multipart/form-data">
+    {% for campo in campos %}
+    <div class="field">
+      <label>{{ campo.label }}{% if campo.required %} <span class="req">*</span>{% endif %}</label>
+      {% if campo.type == 'textarea' %}
+        <textarea name="{{ campo.name }}" {% if campo.required %}required{% endif %}>{{ item[campo.name] if item else '' }}</textarea>
+      {% elif campo.type == 'select' %}
+        <select name="{{ campo.name }}" {% if campo.required %}required{% endif %}>
+          {% for op in campo.opciones %}
+          <option value="{{ op }}" {% if item and item[campo.name]==op %}selected{% endif %}>{{ op }}</option>
+          {% endfor %}
+        </select>
+      {% else %}
+        <input type="{{ campo.type }}" name="{{ campo.name }}"
+          value="{{ item[campo.name] if item and campo.type != 'password' else '' }}"
+          {% if campo.required and campo.type != 'password' %}required{% endif %}>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if con_imagen %}
+    <div class="field">
+      <label>Imagen / Foto <span class="muted-label">(JPG, PNG, WEBP — opcional)</span></label>
+      {% if item and item[img_col] %}
+        <div class="img-preview-wrap">
+          <img src="{{ url_for('static', filename='uploads/' ~ item[img_col]) }}"
+               class="img-preview" alt="Imagen actual">
+          <span class="img-current-label">Imagen actual — sube una nueva para reemplazarla</span>
+        </div>
+      {% endif %}
+      <input type="file" name="{{ img_col }}" accept="image/*" class="file-input" id="fileInput">
+      <div class="file-drop" id="fileDrop">
+        <span class="file-drop-icon">🖼️</span>
+        <span>Haz clic o arrastra una imagen aquí</span>
+      </div>
+      <img id="imgPreviewNew" class="img-preview" style="display:none;margin-top:.75rem" alt="Vista previa">
+    </div>
+    {% endif %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-amber">💾 Guardar</button>
+      <a href="/{{ entidad }}s" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

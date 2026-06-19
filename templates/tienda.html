@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo — Tienda Don José{% endblock %}
+{% block content %}
+<section class="store-hero catalog-hero">
+  <div>
+    <span class="store-tag">Catálogo público</span>
+    <h1>🛒 Productos disponibles</h1>
+    <p>Agrega productos al carrito. Para finalizar la compra deberás iniciar sesión como cliente.</p>
+  </div>
+  <div class="hero-cart-box">
+    <span>🧺</span>
+    <strong>{{ carrito_cantidad }}</strong>
+    <small>productos en carrito</small>
+  </div>
+</section>
+
+<form class="search-bar" method="GET" action="{{ url_for('tienda') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Buscar producto por nombre o descripción...">
+  <button class="btn btn-amber" type="submit">Buscar</button>
+  {% if q %}<a class="btn btn-secondary" href="{{ url_for('tienda') }}">Limpiar</a>{% endif %}
+</form>
+
+{% if productos %}
+<div class="product-grid">
+  {% for p in productos %}
+  <article class="product-card">
+    <div class="product-image">
+      {% if p.imagen %}
+        <img src="{{ url_for('static', filename='uploads/' ~ p.imagen) }}" alt="{{ p.nombre }}">
+      {% else %}
+        <span>📦</span>
+      {% endif %}
+    </div>
+    <div class="product-body">
+      <h3>{{ p.nombre }}</h3>
+      <p>{{ p.descripcion or 'Producto disponible para pedido.' }}</p>
+      <div class="product-meta">
+        <strong>S/ {{ '%.2f'|format(p.precio) }}</strong>
+        <small>Stock: {{ p.stock }}</small>
+      </div>
+      <form action="{{ url_for('carrito_agregar', producto_id=p.id) }}" method="POST" class="add-cart-form">
+        <input type="number" name="cantidad" value="1" min="1" max="{{ p.stock }}" aria-label="Cantidad">
+        <button type="submit" class="btn btn-amber btn-full">🛒 Agregar al carrito</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-shop">
+  <span>🥫</span>
+  <h2>No hay productos disponibles</h2>
+  <p>{% if q %}No encontramos resultados para “{{ q }}”.{% else %}El administrador aún no ha agregado productos con stock.{% endif %}</p>
+  {% if q %}<a class="btn btn-amber" href="{{ url_for('tienda') }}">Ver todos</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
